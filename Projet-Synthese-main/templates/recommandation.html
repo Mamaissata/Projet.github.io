@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Recommandation IA - EventsPro{% endblock %}
+
+{% block content %}
+        <div class="container">
+            <h1 class="page-title">🤖 Recommandation Intelligence Artificielle</h1>
+            
+            <!-- Messages flash -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- Introduction -->
+            <div class="ai-intro">
+                <div class="ai-icon">🧠</div>
+                <h2>Découvrez des événements personnalisés</h2>
+                <p>Notre intelligence artificielle analyse vos préférences pour vous recommander les événements qui vous correspondent le mieux.</p>
+            </div>
+
+            {% if session.user %}
+                <!-- Formulaire de préférences -->
+                <div class="preferences-section">
+                    <h3>📝 Parlez-nous de vos goûts</h3>
+                    <form method="POST" action="{{ url_for('recommandation') }}" class="preferences-form">
+                        <div class="form-group">
+                            <label for="interests">🎯 Centres d'intérêt :</label>
+                            <textarea id="interests" name="interests" rows="4" 
+                                      placeholder="Décrivez vos centres d'intérêt : technologie, musique, sport, art, cuisine, business, science, culture..."
+                                      class="form-textarea" required></textarea>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="location">📍 Localisation préférée :</label>
+                            <input type="text" id="location" name="location" 
+                                   placeholder="Paris, Lyon, Marseille, ou partout en France..."
+                                   class="form-input">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="budget">💰 Budget maximum :</label>
+                            <select id="budget" name="budget" class="form-select">
+                                <option value="gratuit">Gratuit uniquement</option>
+                                <option value="25">Jusqu'à 25€</option>
+                                <option value="50">Jusqu'à 50€</option>
+                                <option value="100">Jusqu'à 100€</option>
+                                <option value="illimite">Pas de limite</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="frequency">📅 Fréquence souhaitée :</label>
+                            <select id="frequency" name="frequency" class="form-select">
+                                <option value="ponctuel">Événements ponctuels</option>
+                                <option value="regulier">Événements réguliers</option>
+                                <option value="weekend">Week-ends uniquement</option>
+                                <option value="semaine">En semaine uniquement</option>
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-large">
+                            🤖 Obtenir mes recommandations IA
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Résultats des recommandations -->
+                <div class="recommendations-section">
+                    <h3>✨ Événements recommandés pour vous</h3>
+                    
+                    <!-- Simulation de recommandations IA -->
+                    <div class="ai-recommendations">
+                        <div class="recommendation-card featured">
+                            <div class="recommendation-header">
+                                <h4>🎯 Recommandation principale</h4>
+                                <div class="match-score">95% de correspondance</div>
+                            </div>
+                            <div class="event-recommendation">
+                                <h5>🚀 Conférence Innovation Tech 2025</h5>
+                                <p>Basé sur vos intérêts pour la technologie et l'innovation</p>
+                                <div class="recommendation-details">
+                                    <span>📅 20 Mars 2025</span>
+                                    <span>📍 Paris</span>
+                                    <span>💰 Gratuit</span>
+                                </div>
+                                <button class="btn btn-primary">🎫 S'inscrire</button>
+                            </div>
+                        </div>
+
+                        <div class="recommendations-grid">
+                            <div class="recommendation-card">
+                                <div class="match-score">87%</div>
+                                <h5>🎨 Salon de l'Art Numérique</h5>
+                                <p>Art et technologie combinés</p>
+                                <div class="recommendation-details">
+                                    <span>📅 25 Mars</span>
+                                    <span>💰 15€</span>
+                                </div>
+                                <button class="btn btn-secondary">Voir détails</button>
+                            </div>
+
+                            <div class="recommendation-card">
+                                <div class="match-score">82%</div>
+                                <h5>🎵 Festival Musique & Tech</h5>
+                                <p>Musique électronique et innovation</p>
+                                <div class="recommendation-details">
+                                    <span>📅 30 Mars</span>
+                                    <span>💰 35€</span>
+                                </div>
+                                <button class="btn btn-secondary">Voir détails</button>
+                            </div>
+
+                            <div class="recommendation-card">
+                                <div class="match-score">78%</div>
+                                <h5>🏢 Salon de l'Entrepreneuriat</h5>
+                                <p>Business et startups tech</p>
+                                <div class="recommendation-details">
+                                    <span>📅 5 Avril</span>
+                                    <span>💰 25€</span>
+                                </div>
+                                <button class="btn btn-secondary">Voir détails</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fonctionnalités IA -->
+                <div class="ai-features">
+                    <h3>🔬 Comment fonctionne notre IA</h3>
+                    <div class="features-grid">
+                        <div class="feature-card">
+                            <div class="feature-icon">🧠</div>
+                            <h4>Analyse comportementale</h4>
+                            <p>L'IA analyse vos inscriptions passées et vos préférences déclarées</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">📊</div>
+                            <h4>Apprentissage continu</h4>
+                            <p>Plus vous utilisez la plateforme, plus les recommandations s'améliorent</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🎯</div>
+                            <h4>Personnalisation avancée</h4>
+                            <p>Recommandations basées sur votre profil unique et vos interactions</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-icon">🔄</div>
+                            <h4>Mise à jour temps réel</h4>
+                            <p>Nouvelles recommandations dès qu'un événement correspond à vos goûts</p>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <!-- Message pour utilisateurs non connectés -->
+                <div class="login-required">
+                    <div class="login-icon">🔐</div>
+                    <h2>Connexion requise</h2>
+                    <p>Connectez-vous pour bénéficier de recommandations personnalisées par notre IA.</p>
+                    <div class="login-actions">
+                        <a href="{{ url_for('login') }}" class="btn btn-primary">🔐 Se connecter</a>
+                        <a href="{{ url_for('register') }}" class="btn btn-secondary">✨ Créer un compte</a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+{% endblock %}
+{% endblock %}

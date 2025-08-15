@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}EventsPro{% endblock %}</title>
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css"/>
+
+  <!-- Ton CSS (avec cache-buster) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=3">
+
+  {# >>> Permet aux pages d’ajouter leur CSS/JS dans le <head> #}
+  {% block styles %}{% endblock %}
+</head>
+<body class="d-flex flex-column min-vh-100">
+
+  <!-- NAVBAR -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm border-bottom fixed-top" style="z-index:1030;">
+    <div class="container-fluid">
+      <a class="navbar-brand d-flex align-items-center" href="{{ url_for('home') }}">
+           <a class="navbar-brand d-flex align-items-center" href="{{ url_for('home') }}">
+            <img src="{{ url_for('static', filename='logo_plateforme.png') }}"
+                alt="Logo Plateforme ME" class="me-2" style="height:90px;width:auto;">
+            <!--strong class="text-primary fs-3">Plateforme ME</strong-->
+          </a>
+        <strong class="text-primary fs-3">Plateforme ME</strong>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+              aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item"><a class="nav-link fw-bold text-dark px-3 py-2" href="{{ url_for('home') }}">🏠 Accueil</a></li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle fw-bold text-dark px-3 py-2" href="#" id="evenementsDropdown" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">🎪 Événements</a>
+            <ul class="dropdown-menu" aria-labelledby="evenementsDropdown">
+              <li><a class="dropdown-item" href="{{ url_for('evenements') }}">📋 Voir tous les événements</a></li>
+              {% if session.user_type == 'organisateur' %}
+              <li><a class="dropdown-item" href="{{ url_for('create_event') }}">✨ Créer un événement</a></li>
+              {% endif %}
+              <li><a class="dropdown-item" href="{{ url_for('event_list') }}">📊 Mes événements</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item"><a class="nav-link fw-bold text-dark px-3 py-2" href="{{ url_for('billets') }}">🎫 Mes Billets</a></li>
+          <li class="nav-item"><a class="nav-link fw-bold text-dark px-3 py-2" href="{{ url_for('sales_code') }}">🛒 Vente</a></li>
+          <li class="nav-item"><a class="nav-link fw-bold text-dark px-3 py-2" href="{{ url_for('dashboard') }}">📊 Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link fw-bold text-dark px-3 py-2" href="{{ url_for('recommandation') }}">🤖 IA</a></li>
+
+          {% if not session.get('user') %}
+            <li class="nav-item me-2"><a class="btn btn-outline-primary btn-sm px-3 py-1" href="{{ url_for('login') }}">🔐 Connexion</a></li>
+            <li class="nav-item"><a class="btn btn-primary btn-sm px-3 py-1" href="{{ url_for('register') }}">✨ S'inscrire</a></li>
+          {% else %}
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle fw-bold text-primary px-3 py-2" href="#" id="userDropdown" role="button"
+                 data-bs-toggle="dropdown" aria-expanded="false">👤 {{ session.user }}</a>
+              <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                <li><a class="dropdown-item" href="{{ url_for('dashboard') }}">📊 Dashboard</a></li>
+                <li><a class="dropdown-item" href="#">👤 Mon profil</a></li>
+                <li><a class="dropdown-item" href="{{ url_for('billets') }}">🎫 Mes billets</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}">🚪 Déconnexion</a></li>
+              </ul>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- CONTENU AVEC CONTAINER -->
+  <main class="flex-grow-1" style="padding-top:80px;">
+    <div class="container py-4">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-dark text-light py-4 mt-5">
+    <div class="container">
+      <div class="row gy-4">
+        <div class="col-12 col-md-3">
+          <h5 class="mb-3">Nous suivre</h5>
+          <div class="d-flex flex-column gap-2">
+            <a class="text-light text-decoration-none" href="https://facebook.com" target="_blank" aria-label="Facebook">
+              <i class="fab fa-facebook fa-lg me-2"></i> Facebook
+            </a>
+            <a class="text-light text-decoration-none" href="https://instagram.com" target="_blank" aria-label="Instagram">
+              <i class="fab fa-instagram fa-lg me-2"></i> Instagram
+            </a>
+            <a class="text-light text-decoration-none" href="https://linkedin.com" target="_blank" aria-label="LinkedIn">
+              <i class="fab fa-linkedin fa-lg me-2"></i> LinkedIn
+            </a>
+          </div>
+        </div>
+
+        <div class="col-12 col-md-3">
+          <h5 class="mb-3">En savoir plus</h5>
+          <ul class="list-unstyled">
+            <li><a class="text-light text-decoration-none" href="{{ url_for('about') }}">À propos</a></li>
+            <li>
+              <a class="text-light text-decoration-none" href="https://ici.radio-canada.ca/ottawa-gatineau" target="_blank" rel="noopener noreferrer">
+                Actualités (Radio-Canada)
+              </a>
+            </li>
+            <li><a class="text-light text-decoration-none" href="{{ url_for('comments_form') }}">Commentaires</a></li>
+          </ul>
+        </div>
+
+        <div class="col-12 col-md-3">
+          <h5 class="mb-3">Contactez-nous</h5>
+          <p class="mb-1">Email :
+            <a class="text-light text-decoration-none" href="mailto:contact@evenements.com">contact@evenements.com</a>
+          </p>
+          <p class="mb-0">Tél : +1 123 456 7890</p>
+        </div>
+
+        <div class="col-12 col-md-3">
+          <h5 class="mb-3">Mentions légales</h5>
+          <ul class="list-unstyled">
+            <!-- liens neutres pour éviter toute erreur -->
+            <li><a class="text-light text-decoration-none" href="#">Politique de confidentialité</a></li>
+            <li><a class="text-light text-decoration-none" href="#">Conditions d'utilisation</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="text-center py-3 border-top border-secondary mt-4 small">
+        &copy; {{ current_year or 2025 }} Plateforme ME. Tous droits réservés.
+      </div>
+    </div>
+  </footer>
+
+  <!-- JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

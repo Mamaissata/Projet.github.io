@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Accueil – Plateforme ME{% endblock %}
+
+{% block styles %}
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    corePlugins: { preflight: false },   // pas de reset global (ne casse pas Bootstrap)
+    important: '#tw-scope',              // Tailwind n'agit que sous #tw-scope
+  };
+</script>
+<style>
+  /* S'assure que la navbar reste au-dessus de tout */
+  .navbar.fixed-top { z-index: 2000; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="tw-scope">
+<div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+        <h1 class="text-3xl font-bold text-gray-900 mb-4">Dashboard Participant</h1>
+        <p class="text-gray-600">🎉 Bienvenue {{ session.user }} !</p>
+    </div>
+
+    <!-- Messages flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="rounded-lg p-4 mb-6 {% if category == 'error' %}bg-red-50 border border-red-200 text-red-800{% else %}bg-green-50 border border-green-200 text-green-800{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Statistiques -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center">
+                <div class="p-2 bg-blue-100 rounded-lg text-2xl">
+                    🎫
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Mes inscriptions</p>
+                    <p class="text-2xl font-semibold text-gray-900">{{ mes_evenements|length or 0 }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center">
+                <div class="p-2 bg-green-100 rounded-lg text-2xl">
+                    ✅
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Événements disponibles</p>
+                    <p class="text-2xl font-semibold text-gray-900">{{ evenements_disponibles|length or 0 }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow p-6">
+            <div class="flex items-center">
+                <div class="p-2 bg-purple-100 rounded-lg text-2xl">
+                    ⏰
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm font-medium text-gray-600">Prochains événements</p>
+                    <p class="text-2xl font-semibold text-gray-900">{{ mes_evenements|length or 0 }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mes inscriptions -->
+    <div class="bg-white rounded-lg shadow mb-8">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900">Mes inscriptions</h3>
+        </div>
+        <div class="p-6">
+            {% if mes_evenements %}
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {% for event in mes_evenements %}
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 mb-2">{{ event.titre }}</h4>
+                            <p class="text-sm text-gray-600 mb-2">
+                                📅 {{ event.date_debut.strftime('%d/%m/%Y') if event.date_debut else 'Date à définir' }}
+                            </p>
+                            <p class="text-sm text-gray-600 mb-2">
+                                📍 {{ event.lieu or 'Lieu à définir' }}
+                            </p>
+                            <span class="px-2 py-1 text-xs rounded-full {% if event.statut == 'Disponible' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                {{ event.statut }}
+                            </span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <div class="text-6xl mb-4">🎭</div>
+                    <h3 class="mt-2 text-sm font-medium text-gray-900">Aucune inscription</h3>
+                    <p class="mt-1 text-sm text-gray-500">Découvrez les événements disponibles ci-dessous.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Événements disponibles -->
+    <div class="bg-white rounded-lg shadow">
+        <div class="px-6 py-4 border-b border-gray-200">
+            <h3 class="text-lg font-medium text-gray-900">Événements disponibles</h3>
+        </div>
+        <div class="p-6">
+            {% if evenements_disponibles %}
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {% for event in evenements_disponibles %}
+                        <div class="border border-gray-200 rounded-lg p-4">
+                            <h4 class="font-semibold text-gray-900 mb-2">{{ event.titre }}</h4>
+                            <p class="text-sm text-gray-600 mb-2">{{ event.description or 'Description à venir' }}</p>
+                            <p class="text-sm text-gray-600 mb-2">
+                                📅 {{ event.date_debut.strftime('%d/%m/%Y') if event.date_debut else 'Date à définir' }}
+                            </p>
+                            <p class="text-sm text-gray-600 mb-4">
+                                📍 {{ event.lieu or 'Lieu à définir' }}
+                            </p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-lg font-bold text-primary">
+                                    {% if event.prix and event.prix > 0 %}{{ event.prix }}${% else %}Gratuit{% endif %}
+                                </span>
+                                <a href="{{ url_for('inscription_event', event_id=event.id_event) }}" 
+                                   class="bg-primary text-white px-4 py-2 rounded-lg hover:bg-secondary transition-colors duration-200">
+                                    🎫 S'inscrire
+                                </a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-8">
+                    <div class="text-6xl mb-4">🎪</div>
+                    <h3 class="mt-2 text-sm font-medium text-gray-900">Aucun événement disponible</h3>
+                    <p class="mt-1 text-sm text-gray-500">Revenez plus tard pour découvrir de nouveaux événements.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% block title %}Accueil – Plateforme ME{% endblock %}
+
+{% block styles %}
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    corePlugins: { preflight: false },   // pas de reset global (ne casse pas Bootstrap)
+    important: '#tw-scope',              // Tailwind n'agit que sous #tw-scope
+  };
+</script>
+<style>
+  /* S'assure que la navbar reste au-dessus de tout */
+  .navbar.fixed-top { z-index: 2000; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="tw-scope">
+<body class="bg-gray-50">
+    <!-- Header -->
+    
+
+    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <!-- Statistiques -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-blue-100 rounded-lg text-2xl">
+                        🎪
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Événements créés</p>
+                        <p class="text-2xl font-semibold text-gray-900">{{ total_evenements or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-green-100 rounded-lg text-2xl">
+                        👥
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Total inscriptions</p>
+                        <p class="text-2xl font-semibold text-gray-900">{{ total_inscriptions or 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-yellow-100 rounded-lg text-2xl">
+                        💰
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Revenus totaux</p>
+                        <p class="text-2xl font-semibold text-gray-900">{{ total_revenus or 0 }}$</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mes événements -->
+        <div class="bg-white rounded-lg shadow mb-8">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">Mes événements</h3>
+            </div>
+            <div class="p-6">
+                {% if mes_evenements %}
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Titre</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lieu</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Places</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                {% for event in mes_evenements %}
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ event.titre }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {{ event.date_debut.strftime('%d/%m/%Y') if event.date_debut else 'À définir' }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ event.lieu or 'À définir' }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                        {% if event.prix %}{{ event.prix }}${% else %}Gratuit{% endif %}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ event.nombre_places or 'Illimité' }}</td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full 
+                                            {% if event.statut == 'Disponible' %}bg-green-100 text-green-800{% else %}bg-red-100 text-red-800{% endif %}">
+                                            {{ event.statut }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <div class="text-6xl mb-4">🎭</div>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">Aucun événement</h3>
+                        <p class="mt-1 text-sm text-gray-500">Commencez par créer votre premier événement.</p>
+                        <div class="mt-6">
+                            <a href="{{ url_for('create_event') }}" class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                                ✨ Créer un événement
+                            </a>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Graphiques -->
+        {% if labels and participants %}
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Participants par événement</h3>
+                <canvas id="participantsChart"></canvas>
+            </div>
+            <div class="bg-white rounded-lg shadow p-6">
+                <h3 class="text-lg font-medium text-gray-900 mb-4">Revenus par événement</h3>
+                <canvas id="revenueChart"></canvas>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if labels and participants %}
+    <script>
+        // Graphique des participants
+        const participantsCtx = document.getElementById('participantsChart').getContext('2d');
+        new Chart(participantsCtx, {
+            type: 'bar',
+            data: {
+                labels: {{ labels | tojson }},
+                datasets: [{
+                    label: 'Participants',
+                    data: {{ participants | tojson }},
+                    backgroundColor: 'rgba(59, 130, 246, 0.5)',
+                    borderColor: 'rgba(59, 130, 246, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // Graphique des revenus
+        const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+        new Chart(revenueCtx, {
+            type: 'line',
+            data: {
+                labels: {{ labels | tojson }},
+                datasets: [{
+                    label: 'Revenus (€)',
+                    data: {{ revenue | tojson }},
+                    backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                    borderColor: 'rgba(34, 197, 94, 1)',
+                    borderWidth: 2,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    </script>
+    {% endif %}
+</body>
+
+
+</html>
+{% endblock %}

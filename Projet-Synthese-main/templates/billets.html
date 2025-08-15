@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Mes Billets - EventsPro{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">🎫 Mes Billets</h1>
+    
+    <!-- Messages flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ 'error' if category == 'error' else 'success' }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if session.user %}
+        <!-- Section recherche de billet -->
+        <div class="ticket-search-section">
+            <h2>🔍 Rechercher un billet</h2>
+            <form method="POST" action="{{ url_for('billets') }}" class="ticket-search-form">
+                <div class="form-group">
+                    <label for="ticket_code">Code du billet :</label>
+                    <input type="text" id="ticket_code" name="ticket_code" 
+                           placeholder="Entrez votre code de billet" class="form-input" required>
+                </div>
+                <button type="submit" class="btn btn-primary">🔍 Rechercher</button>
+            </form>
+        </div>
+
+        <!-- Mes billets récents -->
+        <div class="my-tickets-section">
+            <h2>📋 Mes billets récents</h2>
+            <div class="tickets-grid">
+                <!-- Exemple de billet -->
+                <div class="ticket-card">
+                    <div class="ticket-header">
+                        <h3>🎪 Conférence Tech 2025</h3>
+                        <span class="ticket-status valid">✅ Valide</span>
+                    </div>
+                    <div class="ticket-body">
+                        <div class="ticket-info">
+                            <div class="info-item">
+                                <span class="info-label">📅 Date :</span>
+                                <span class="info-value">15 Mars 2025</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">📍 Lieu :</span>
+                                <span class="info-value">Centre de Conférences, Paris</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">🎫 Code :</span>
+                                <span class="info-value ticket-code">ABC12345</span>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-label">💰 Prix :</span>
+                                <span class="info-value">49,99$</span>
+                            </div>
+                        </div>
+                        <div class="ticket-qr">
+                            <div class="qr-placeholder">📱 QR Code</div>
+                        </div>
+                    </div>
+                    <div class="ticket-footer">
+                        <button class="btn btn-secondary">📱 Afficher QR</button>
+                        <button class="btn btn-outline">📄 Télécharger PDF</button>
+                    </div>
+                </div>
+
+                <!-- Message si pas de billets -->
+                <div class="empty-state">
+                    <div class="empty-icon">🎫</div>
+                    <h3>Aucun billet trouvé</h3>
+                    <p>Vos billets d'événements apparaîtront ici après inscription.</p>
+                    <a href="{{ url_for('evenements') }}" class="btn btn-primary">🎪 Découvrir les événements</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Guide d'utilisation -->
+        <div class="ticket-guide">
+            <h2>💡 Comment utiliser vos billets</h2>
+            <div class="guide-steps">
+                <div class="guide-step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4>📱 Présentez votre QR code</h4>
+                        <p>Montrez le QR code de votre billet à l'entrée de l'événement</p>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4>🎫 Gardez votre code</h4>
+                        <p>Conservez votre code de billet pour toute vérification</p>
+                    </div>
+                </div>
+                <div class="guide-step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4>📄 Téléchargez le PDF</h4>
+                        <p>Imprimez votre billet en cas de problème technique</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Message pour utilisateurs non connectés -->
+        <div class="login-required">
+            <div class="login-icon">🔐</div>
+            <h2>Connexion requise</h2>
+            <p>Vous devez être connecté pour accéder à vos billets.</p>
+            <div class="login-actions">
+                <a href="{{ url_for('login') }}" class="btn btn-primary">🔐 Se connecter</a>
+                <a href="{{ url_for('register') }}" class="btn btn-secondary">✨ Créer un compte</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

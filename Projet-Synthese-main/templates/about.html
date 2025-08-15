@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>À propos - EventsPro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-50">{% block content %}
+<nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold text-blue-600">EventsPro</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{{ url_for('home') }}" class="text-gray-600 hover:text-blue-600">Accueil</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto py-12 px-4">
+        <h1 class="text-4xl font-bold text-gray-900 mb-8">À propos d'EventsPro</h1>
+        
+        <div class="prose prose-lg max-w-none">
+            <p class="text-xl text-gray-600 mb-6">
+                EventsPro est la plateforme de référence pour organiser et découvrir des événements exceptionnels.
+            </p>
+            
+            <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Notre Mission</h2>
+            <p class="text-gray-700 mb-6">
+                Nous facilitons la création, la gestion et la promotion d'événements de toutes tailles, 
+                en offrant des outils intuitifs et puissants aux organisateurs et une expérience 
+                exceptionnelle aux participants.
+            </p>
+            
+            <h2 class="text-2xl font-bold text-gray-900 mt-8 mb-4">Nos Valeurs</h2>
+            <ul class="list-disc list-inside text-gray-700 space-y-2">
+                <li>Innovation et simplicité d'utilisation</li>
+                <li>Qualité et fiabilité de nos services</li>
+                <li>Support client exceptionnel</li>
+                <li>Communauté et partage d'expériences</li>
+            </ul>
+        </div>
+    </div>
+{% endblock %}</body>
+</html>

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Paramètres - EventsPro{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12">
+        <h1 class="text-3xl font-bold text-gray-900 mb-4">Paramètres</h1>
+        <p class="text-gray-600">Configurez votre compte</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-xl p-8 border border-gray-100">
+        <h2 class="text-xl font-semibold text-gray-900 mb-6">Paramètres du compte</h2>
+        
+        <div class="space-y-6">
+            <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                <div>
+                    <h3 class="font-medium text-gray-900">Notifications par email</h3>
+                    <p class="text-sm text-gray-600">Recevoir des notifications pour les nouveaux événements</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" class="sr-only peer" checked>
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                </label>
+            </div>
+            
+            <div class="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
+                <div>
+                    <h3 class="font-medium text-gray-900">Profil public</h3>
+                    <p class="text-sm text-gray-600">Permettre aux autres utilisateurs de voir votre profil</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" class="sr-only peer">
+                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                </label>
+            </div>
+        </div>
+        
+        <div class="mt-8 pt-6 border-t border-gray-200">
+            <h2 class="text-xl font-semibold text-gray-900 mb-6 text-red-600">Zone de danger</h2>
+            <button class="bg-red-500 text-white px-6 py-3 rounded-lg hover:bg-red-600 transition-colors duration-200">
+                Supprimer mon compte
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

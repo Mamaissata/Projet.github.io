@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des inscriptions - EventsPro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#1E40AF'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-2xl font-bold text-primary">EventsPro</h1>
+                    <span class="ml-4 text-sm text-gray-500">Gestion des inscriptions</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-gray-700">Bonjour, {{ session.user }}</span>
+                    <a href="{{ url_for('dashboard_admin') }}" class="text-gray-600 hover:text-gray-800">
+                        ← Dashboard
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="text-gray-600 hover:text-gray-800">
+                        Déconnexion
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <!-- Messages flash -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="rounded-lg p-4 mb-6 {% if category == 'error' %}bg-red-50 border border-red-200 text-red-800{% else %}bg-green-50 border border-green-200 text-green-800{% endif %}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- En-tête avec titre -->
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">📝 Gestion des inscriptions</h1>
+            <p class="mt-2 text-gray-600">Gérez toutes les inscriptions de la plateforme</p>
+        </div>
+
+        <!-- Statistiques rapides -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-blue-100 rounded-lg">
+                        <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v6a2 2 0 002 2h2m0 0h2m-2 0v-2m2 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2m-2 0V5m2 0V3"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Total Inscriptions</p>
+                        <p class="text-2xl font-semibold text-gray-900">{{ inscriptions.total if inscriptions else 0 }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-green-100 rounded-lg">
+                        <svg class="h-6 w-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Revenus Totaux</p>
+                        <p class="text-2xl font-semibold text-gray-900">
+                            {{ inscriptions.items | sum(attribute='2.prix') if inscriptions else 0 }}€
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center">
+                    <div class="p-2 bg-purple-100 rounded-lg">
+                        <svg class="h-6 w-6 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                    </div>
+                    <div class="ml-4">
+                        <p class="text-sm font-medium text-gray-600">Événements Actifs</p>
+                        <p class="text-2xl font-semibold text-gray-900">
+                            {{ inscriptions.items | map(attribute='2') | unique | list | length if inscriptions else 0 }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des inscriptions -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-medium text-gray-900">Liste des inscriptions</h3>
+            </div>
+            <div class="p-6">
+                {% if inscriptions and inscriptions.items %}
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Participant</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Événement</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date inscription</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Prix</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="bg-white divide-y divide-gray-200">
+                                {% for inscription, user, event in inscriptions.items %}
+                                <tr class="hover:bg-gray-50">
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="h-10 w-10 bg-gray-300 rounded-full flex items-center justify-center">
+                                                <svg class="h-6 w-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                                                </svg>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">{{ user.nom }} {{ user.prenom }}</div>
+                                                <div class="text-sm text-gray-500">{{ user.email }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="h-10 w-10 bg-blue-100 rounded-full flex items-center justify-center">
+                                                <svg class="h-6 w-6 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                                </svg>
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">{{ event.titre }}</div>
+                                                <div class="text-sm text-gray-500">
+                                                    📅 {{ event.date_debut.strftime('%d/%m/%Y') if event.date_debut else 'À définir' }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        🕒 {{ inscription.date_inscription.strftime('%d/%m/%Y %H:%M') if inscription.date_inscription else 'Non définie' }}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                        {% if event.prix %}💰 {{ event.prix }}€{% else %}🆓 Gratuit{% endif %}
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <button onclick="confirmDelete({{ inscription.id_inscription }}, '{{ user.nom }} {{ user.prenom }}', '{{ event.titre }}')" 
+                                                class="text-red-600 hover:text-red-900">🗑️ Supprimer</button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    {% if inscriptions.pages > 1 %}
+                    <div class="mt-6 flex items-center justify-between">
+                        <div class="text-sm text-gray-700">
+                            Affichage de {{ inscriptions.per_page * (inscriptions.page - 1) + 1 }} à 
+                            {{ inscriptions.per_page * (inscriptions.page - 1) + inscriptions.items|length }} sur {{ inscriptions.total }} résultats
+                        </div>
+                        <div class="flex space-x-2">
+                            {% if inscriptions.has_prev %}
+                                <a href="{{ url_for('admin_inscriptions', page=inscriptions.prev_num) }}" 
+                                   class="px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                                    ← Précédent
+                                </a>
+                            {% endif %}
+                            {% if inscriptions.has_next %}
+                                <a href="{{ url_for('admin_inscriptions', page=inscriptions.next_num) }}" 
+                                   class="px-3 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                                    Suivant →
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                {% else %}
+                    <div class="text-center py-12">
+                        <svg class="mx-auto h-16 w-16 text-gray-400 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v6a2 2 0 002 2h2m0 0h2m-2 0v-2m2 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2m-2 0V5m2 0V3"></path>
+                        </svg>
+                        <h3 class="text-xl font-medium text-gray-900 mb-2">Aucune inscription trouvée</h3>
+                        <p class="text-gray-600">Les inscriptions apparaîtront ici quand les utilisateurs s'inscriront aux événements.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function confirmDelete(inscriptionId, userName, eventTitle) {
+            if (confirm(`Êtes-vous sûr de vouloir supprimer l'inscription de ${userName} à l'événement "${eventTitle}" ?`)) {
+                // Créer un formulaire pour la suppression
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = `/admin/inscriptions/${inscriptionId}/delete`;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+    </script>
+</body>
+
+<!-- Footer Bootstrap -->
+<footer class="bg-dark text-light pt-4 mt-5">
+    <div class="container">
+        <div class="row gy-4">
+            <div class="col-12 col-md-3">
+                <h5 class="mb-3">Nous suivre</h5>
+                <div class="d-flex flex-column gap-2">
+                    <a class="text-light text-decoration-none" href="https://facebook.com" target="_blank" aria-label="Facebook">
+                        <i class="fa-brands fa-facebook fa-lg me-2"></i> Facebook
+                    </a>
+                    <a class="text-light text-decoration-none" href="https://instagram.com" target="_blank" aria-label="Instagram">
+                        <i class="fa-brands fa-instagram fa-lg me-2"></i> Instagram
+                    </a>
+                    <a class="text-light text-decoration-none" href="https://linkedin.com" target="_blank" aria-label="LinkedIn">
+                        <i class="fa-brands fa-linkedin fa-lg me-2"></i> LinkedIn
+                    </a>
+                </div>
+            </div>
+
+            <!-- En savoir plus -->
+            <div class="col-12 col-md-3">
+                <h5 class="mb-3">En savoir plus</h5>
+                <ul class="list-unstyled">
+                    <li><a class="text-light text-decoration-none" href="{{ url_for('about') }}">À propos</a></li>
+                    <li>
+                        <a class="text-light text-decoration-none"
+                           href="https://ici.radio-canada.ca/ottawa-gatineau?utm_source=google-sem&utm_campaign=reg.og.ao-sem-24-25&utm_medium=payant&utm_term=multimarques&utm_content=pageregionale-cus&gad_source=1&gad_campaignid=21426513028&gbraid=0AAAAADiXHkmCc7USTwgTfXzT87FM97H84&gclid=Cj0KCQjwqebEBhD9ARIsAFZMbfzsbwXlLOOMMrb9Xtg8oJCXtw1dppqqrUSZMADFa2Tb78PGXspthcEaAjO5EALw_wcB"
+                           target="_blank" rel="noopener noreferrer">
+                            Actualités (Radio-Canada)
+                        </a>
+                    </li>
+                    <li>
+                        <a class="text-light text-decoration-none" href="{{ url_for('comments_form') }}">Commentaires</a>
+                    </li>
+                </ul>
+            </div>
+
+            <!-- Contact -->
+            <div class="col-12 col-md-3">
+                <h5 class="mb-3">Contactez-nous</h5>
+                <p class="mb-1">
+                    Email : <a class="text-light text-decoration-none" href="mailto:contact@evenements.com">contact@evenements.com</a>
+                </p>
+                <p class="mb-0">Tél : +1 123 456 7890</p>
+            </div>
+
+            <!-- Mentions -->
+            <div class="col-12 col-md-3">
+                <h5 class="mb-3">Mentions légales</h5>
+                <ul class="list-unstyled">
+                    <li><a class="text-light text-decoration-none" href="{{ url_for('privacy') }}">Politique de confidentialité</a></li>
+                    <li><a class="text-light text-decoration-none" href="{{ url_for('terms') }}">Conditions d'utilisation</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="text-center py-3 border-top border-secondary mt-4 small">
+            &copy; {{ current_year }} Plateforme ME. Tous droits réservés.
+        </div>
+    </div>
+</footer>
+
+</html>

@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Accueil – Plateforme ME{% endblock %}
+
+{% block styles %}
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    corePlugins: { preflight: false },   // pas de reset global (ne casse pas Bootstrap)
+    important: '#tw-scope',              // Tailwind n'agit que sous #tw-scope
+  };
+</script>
+<style>
+  /* S'assure que la navbar reste au-dessus de tout */
+  .navbar.fixed-top { z-index: 2000; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div id="tw-scope">
+
+  <!-- Hero sans marge négative -->
+  <div class="bg-gradient-to-br from-blue-50 via-white to-indigo-50">
+    <div class="container py-5">
+      <div class="text-center">
+        <h1 class="fw-bold display-5 text-dark mb-3">
+          Organisez des événements <span class="text-primary">exceptionnels</span>
+        </h1>
+        <p class="lead text-muted mb-4 mx-auto" style="max-width: 720px;">
+          Plateforme ME est la plateforme complète pour créer, gérer et promouvoir vos événements.
+        </p>
+        <div class="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+          {% if not session.user %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">🚀 Se connecter</a>
+            <a href="{{ url_for('register') }}" class="btn btn-outline-primary btn-lg">✨ Créer un compte</a>
+          {% else %}
+            <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">📊 Mon Dashboard</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Événements -->
+  <section class="py-5 bg-white">
+    <div class="container">
+      <div class="text-center mb-4">
+        <h2 class="h3 fw-bold text-dark mb-2">Événements à la une</h2>
+        <p class="text-muted">Découvrez une sélection d'événements exceptionnels</p>
+      </div>
+
+      {% if events %}
+        <div class="row g-4">
+          {% for event in events %}
+            <div class="col-12 col-md-6 col-lg-4">
+              <div class="card h-100 shadow-sm">
+                <div class="bg-primary bg-gradient text-white d-flex align-items-center justify-content-center" style="height: 180px;">
+                  <div class="text-center">
+                    <div style="font-size:56px" class="mb-1">🎉</div>
+                    <div class="fw-semibold">
+                      {{ event.title or 'Événement' }}
+                    </div>
+                  </div>
+                </div>
+                <div class="card-body d-flex flex-column">
+                  <h5 class="card-title">{{ event.title }}</h5>
+                  <p class="text-muted mb-2">📍 {{ event.lieu }}</p>
+                  <p class="text-muted mb-3">📅 {{ event.date }}</p>
+                  <div class="mt-auto d-flex justify-content-between align-items-center">
+                    <span class="fs-5 fw-bold text-primary">
+                      {% if event.prix and event.prix > 0 %}{{ event.prix }}${% else %}Gratuit{% endif %}
+                    </span>
+                    {% if session.user %}
+                      <a class="btn btn-primary btn-sm" href="#">🎫 S'inscrire</a>
+                    {% else %}
+                      <a class="btn btn-primary btn-sm" href="{{ url_for('login') }}">🔐 Se connecter</a>
+                    {% endif %}
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-5">
+          <div style="font-size:64px" class="mb-3">🎭</div>
+          <h3 class="h5 fw-semibold text-dark mb-2">Aucun événement pour le moment</h3>
+          <p class="text-muted mb-4">Soyez le premier à créer un événement sur notre plateforme !</p>
+          {% if session.user_type == 'organisateur' %}
+            <a href="{{ url_for('create_event') }}" class="btn btn-primary">✨ Créer le premier événement</a>
+          {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-primary">🚀 Se connecter</a>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      <div class="text-center mt-4">
+        <a href="{{ url_for('evenements') }}" class="btn btn-outline-primary btn-lg">Voir tous les événements</a>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
